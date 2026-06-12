@@ -26,11 +26,12 @@ Control your Hetzner server (web-server-1, 46.224.76.241) with Claude and other 
 
 ### 1️⃣ SSH Setup (Your Computer)
 ```bash
-# Generate SSH key
-ssh-keygen -t ed25519 -f ~/.ssh/hetzner_server -C "ai-management"
+# Skip the keygen step if you already have ~/.ssh/id_ed25519.
+# Otherwise generate one:
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "ai-management"
 
-# Get public key
-cat ~/.ssh/hetzner_server.pub
+# Get public key (to paste into the server)
+cat ~/.ssh/id_ed25519.pub
 ```
 
 ### 2️⃣ Add Key to Server
@@ -45,7 +46,7 @@ chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
 
 ### 3️⃣ Test Connection
 ```bash
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241
 # Should connect without password
 ```
 
@@ -59,7 +60,7 @@ bash provision.sh
 
 ### 5️⃣ Start Using with Claude
 ```
-Tell Claude: "My server is ready. IP: 46.224.76.241, User: root, Key: ~/.ssh/hetzner_server"
+Tell Claude: "My server is ready. IP: 46.224.76.241, User: root, Key: ~/.ssh/id_ed25519"
 
 Then ask:
 "Deploy my Node.js app from https://github.com/my/app to port 3000"
@@ -232,10 +233,10 @@ Edit `/Users/nad/Claude/Projects/Hertzner/hetzner-server-manager/SKILL.md` to cu
 ### SSH Connection Issues
 ```bash
 # Test connection
-ssh -v -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -v -i ~/.ssh/id_ed25519 root@46.224.76.241
 
 # Check key permissions
-chmod 600 ~/.ssh/hetzner_server
+chmod 600 ~/.ssh/id_ed25519
 chmod 700 ~/.ssh
 
 # View authorized keys on server
@@ -310,19 +311,19 @@ Once deployed, interact naturally:
 
 ```bash
 # SSH into server
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241
 
 # Copy files to server
-scp -i ~/.ssh/hetzner_server file.txt root@46.224.76.241:/app/
+scp -i ~/.ssh/id_ed25519 file.txt root@46.224.76.241:/app/
 
 # Copy from server
-scp -i ~/.ssh/hetzner_server root@46.224.76.241:/app/file.txt ./
+scp -i ~/.ssh/id_ed25519 root@46.224.76.241:/app/file.txt ./
 
 # Port forward (for remote debugging)
-ssh -i ~/.ssh/hetzner_server -L 3000:localhost:3000 root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 -L 3000:localhost:3000 root@46.224.76.241
 
 # Run command without SSH shell
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241 "docker ps"
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241 "docker ps"
 ```
 
 ## Support & Documentation

@@ -4,27 +4,28 @@
 
 ### Phase 1: Local SSH Configuration (Your Computer)
 
-#### 1.1 Generate SSH Key
+#### 1.1 Generate SSH Key (skip if you already have one)
 ```bash
-# Generate Ed25519 key (recommended, more secure)
-ssh-keygen -t ed25519 -f ~/.ssh/hetzner_server -C "hetzner-ai-management"
+# If ~/.ssh/id_ed25519 already exists, skip this step — that's your key.
+# Otherwise generate a new Ed25519 key:
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "hetzner-ai-management"
 
 # When prompted for passphrase, press Enter twice (no passphrase)
 # Files created:
-#   ~/.ssh/hetzner_server (private key - KEEP THIS SAFE)
-#   ~/.ssh/hetzner_server.pub (public key)
+#   ~/.ssh/id_ed25519 (private key - KEEP THIS SAFE)
+#   ~/.ssh/id_ed25519.pub (public key)
 ```
 
 #### 1.2 Get Your Public Key
 ```bash
-cat ~/.ssh/hetzner_server.pub
+cat ~/.ssh/id_ed25519.pub
 # Copy the entire output
 ```
 
 #### 1.3 Add Permissions
 ```bash
-chmod 600 ~/.ssh/hetzner_server
-chmod 644 ~/.ssh/hetzner_server.pub
+chmod 600 ~/.ssh/id_ed25519
+chmod 644 ~/.ssh/id_ed25519.pub
 ```
 
 ### Phase 2: Server SSH Access Setup
@@ -62,7 +63,7 @@ cat ~/.ssh/authorized_keys
 
 #### 2.4 Test SSH Connection (From Your Computer)
 ```bash
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241
 
 # Should connect without asking for password
 # Type 'exit' to disconnect
@@ -76,13 +77,13 @@ ssh -i ~/.ssh/hetzner_server root@46.224.76.241
 curl -fsSL https://raw.githubusercontent.com/your-repo/hetzner-server-manager/main/scripts/provision-server.sh > provision.sh
 
 # Or copy it manually from your local files
-scp -i ~/.ssh/hetzner_server /path/to/provision-server.sh root@46.224.76.241:/root/
+scp -i ~/.ssh/id_ed25519 /path/to/provision-server.sh root@46.224.76.241:/root/
 ```
 
 #### 3.2 Run Provisioning
 ```bash
 # SSH into server
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241
 
 # Run provisioning script
 bash ~/provision.sh
@@ -131,7 +132,7 @@ Once setup is complete, tell Claude:
 My Hetzner server is ready. Here are the details:
 - IP: 46.224.76.241
 - SSH User: root
-- SSH Key: ~/.ssh/hetzner_server
+- SSH Key: ~/.ssh/id_ed25519
 
 I want to deploy [describe your app here]
 ```
@@ -140,7 +141,7 @@ I want to deploy [describe your app here]
 
 ```bash
 # SSH to server
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241
 
 # Go to app directory
 cd /app

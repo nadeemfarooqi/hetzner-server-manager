@@ -7,22 +7,70 @@
 - **Location:** Falkenstein, Germany
 - **OS:** Ubuntu 26.04 LTS
 - **SSH User:** root
-- **SSH Key:** ~/.ssh/hetzner_server
+- **SSH Key:** ~/.ssh/id_ed25519
 
 ## SSH Connection
 ```bash
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241
 ```
 
-## Installed Tools
-- Docker & Docker Compose
+## Current State (last updated 2026-06-12)
+
+Only the Docker + Traefik bring-up has been run. The full `scripts/provision-server.sh` (Node.js / Python / PostgreSQL / Redis / PM2 / health & backup scripts under `/usr/local/bin/`) has **not** been run yet — anything below that references `pm2`, `psql`, `/app/`, `/data/`, `/backups/`, `/usr/local/bin/server-health.sh`, `/usr/local/bin/deploy-app.sh`, or `/usr/local/bin/backup-server.sh` is aspirational until that script runs.
+
+**Installed now:**
+- Docker Engine `29.5.3` + compose plugin `v5.1.4`
+- Traefik `v3.1` (container `traefik`) — HTTP-only, no domain
+- Shared docker network `traefik` (external) — attach app containers here
+- UFW is present but **inactive**
+
+## Traefik
+
+Container, network, and credentials:
+```bash
+docker ps                                # confirm `traefik` is Up
+docker network inspect traefik           # the shared external network
+cat /opt/traefik/.dashboard-credentials  # admin user/pass (root-only file)
+cat /opt/traefik/docker-compose.yml      # current Traefik config
+```
+
+Dashboard (currently insecure — no auth, no TLS):
+- http://46.224.76.241:8080
+
+Attach an app to Traefik (compose snippet):
+```yaml
+services:
+  myapp:
+    image: my/image:tag
+    networks: [traefik]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.myapp.rule=Host(`myapp.example.com`)"
+      - "traefik.http.routers.myapp.entrypoints=web"
+      # add these once HTTPS is enabled:
+      # - "traefik.http.routers.myapp.entrypoints=websecure"
+      # - "traefik.http.routers.myapp.tls.certresolver=le"
+networks:
+  traefik:
+    external: true
+```
+
+Flip to HTTPS later (re-run the installer with domain + email):
+```bash
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241 \
+  "TRAEFIK_DOMAIN=example.com ACME_EMAIL=you@example.com bash -s" \
+  < scripts/install-docker-traefik.sh
+```
+Point `traefik.example.com` (and any app subdomains) at `46.224.76.241` first.
+
+## Tools Planned for Full Provisioning (not yet installed)
 - Node.js 20 LTS + npm, yarn, pm2, pnpm
 - Python 3.11 + pip, virtualenv
 - PostgreSQL 15
 - Redis 7
 - Git & GitHub CLI
-- UFW Firewall
 - Fail2ban
+- UFW (present but inactive)
 
 ## Essential Commands
 

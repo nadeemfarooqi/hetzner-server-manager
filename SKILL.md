@@ -13,18 +13,18 @@ Complete AI-driven server management for Hetzner Cloud instances. Control your s
 
 ### 1. Initial SSH Setup (One-time)
 
-**Generate SSH keypair locally** (run on YOUR computer, not in Claude):
+**Generate SSH keypair locally** (skip if `~/.ssh/id_ed25519` already exists — that's the key this skill expects):
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/hetzner_server -C "ai-server-management"
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "ai-server-management"
 # Press Enter twice (no passphrase for AI automation)
 # Files created:
-#   ~/.ssh/hetzner_server (private key - KEEP SECURE)
-#   ~/.ssh/hetzner_server.pub (public key)
+#   ~/.ssh/id_ed25519 (private key - KEEP SECURE)
+#   ~/.ssh/id_ed25519.pub (public key)
 ```
 
 **Get your public key:**
 ```bash
-cat ~/.ssh/hetzner_server.pub
+cat ~/.ssh/id_ed25519.pub
 ```
 
 **Copy the output and add it to server** (via Hetzner console):
@@ -41,7 +41,7 @@ chmod 700 ~/.ssh
 
 **Test SSH connection:**
 ```bash
-ssh -i ~/.ssh/hetzner_server root@46.224.76.241
+ssh -i ~/.ssh/id_ed25519 root@46.224.76.241
 # Should connect without password
 exit
 ```
@@ -51,7 +51,7 @@ exit
 My server details:
 - IP: 46.224.76.241
 - Username: root
-- SSH Key Path: ~/.ssh/hetzner_server
+- SSH Key Path: ~/.ssh/id_ed25519
 - Server Name: web-server-1
 ```
 
@@ -323,7 +323,7 @@ When provisioned, you can ask Claude:
 Error: "Permission denied (publickey)"
 Solution:
 1. Verify private key path is correct
-2. Check permissions: chmod 600 ~/.ssh/hetzner_server
+2. Check permissions: chmod 600 ~/.ssh/id_ed25519
 3. Verify public key is in server's ~/.ssh/authorized_keys
 4. Ask Claude: "Debug my SSH connection"
 ```
@@ -389,7 +389,7 @@ Both should run in Docker
    My Hetzner server:
    - IP: 46.224.76.241
    - User: root
-   - SSH Key: ~/.ssh/hetzner_server (after setup)
+   - SSH Key: ~/.ssh/id_ed25519 (after setup)
    ```
 
 2. **Ask Claude to provision:**
